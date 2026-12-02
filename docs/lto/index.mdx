@@ -29,16 +29,17 @@ import Head from '@docusaurus/Head';
 Most compiler tutorials stop at `-O2` inside one translation unit. LTO is the next layer: **cross-TU** inlining, internalization, dead global elimination, and (with the right flags) ThinLTO parallelism. It is widely used in production and still thinly explained as a dedicated learning track.
 
 :::tip Start here
-1. [What Is LTO?](/docs/lto/what-is-lto/) — mental model + verified lab  
-2. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) — which mode to pick  
-3. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/) — what `-flto -c` actually emits  
+1. [What Is Linking?](/docs/lto/what-is-linking/) — symbols, `.o` files, challenges of separate compile  
+2. [What Is LTO?](/docs/lto/what-is-lto/) — keep IR until link + verified lab  
+3. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) — which mode to pick  
 :::
 
 ## Track map
 
 | Lesson | Status | What you learn |
 | :--- | :--- | :--- |
-| [What Is LTO?](/docs/lto/what-is-lto/) | Published | Compile vs link, why TU boundaries kill opts, live asm proof |
+| [What Is Linking?](/docs/lto/what-is-linking/) | Published | Compile vs link, undefined symbols, why classic link is not whole-program opt |
+| [What Is LTO?](/docs/lto/what-is-lto/) | Published | IR until link, cross-TU fold, live asm proof |
 | [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/) | Published | Monolithic merge vs summary-driven parallel backends |
 | [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/) | Published | `file`, bitcode payloads, `lld` / gold / ld64 roles |
 | [LTO Pipeline Inside LLVM](/docs/lto/lto-pipeline-inside-llvm/) | Published | Driver → linker plugin → LTO CodeGen |

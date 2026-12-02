@@ -1,0 +1,182 @@
+---
+title: "What Is Linking? Basics Before LTO"
+description: "Start here before LTO: what linking is, how .o files and symbols work, and why separate compilation makes cross-file optimization hard."
+slug: /lto/what-is-linking/
+keywords:
+  - what is linking
+  - linker basics
+  - object files
+  - separate compilation
+  - translation unit
+  - before LTO
+displayed_sidebar: ltoSidebar
+sidebar_position: 1
+---
+
+import Head from '@docusaurus/Head';
+
+<Head>
+  <meta name="description" content="Start here before LTO: what linking is, how .o files and symbols work, and why separate compilation makes cross-file optimization hard." />
+</Head>
+
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+
+# What Is Linking? Basics Before LTO
+
+:::tip In short
+**Linking** is the step that turns many compiled pieces (`.o` / libraries) into one runnable program by resolving symbols. It is not “optimization” by default — it mostly **stitches** machine code. That limitation is why LTO exists (next lesson).
+:::
+
+:::note Verified on this machine
+Commands below used **Ubuntu clang++ 18.1.3** on `x86_64-pc-linux-gnu`. Re-run locally if your toolchain differs.
+:::
+
+## Table of contents
+
+1. [Concept](#1-concept)
+2. [Mental model](#2-mental-model)
+3. [Where linking sits](#3-where-linking-sits)
+4. [Lab — two files, one binary](#4-lab--two-files-one-binary)
+5. [The challenges of separate compilation](#5-the-challenges-of-separate-compilation)
+6. [What this is not](#6-what-this-is-not)
+7. [Next](#7-next)
+
+---
+
+## 1. Concept
+
+**Simple definition.**  
+Linking combines object files and libraries into an executable (or shared library).
+
+**Precise definition.**  
+After each **translation unit** (roughly: one `.c` / `.cpp` file and its includes) is compiled to a relocatable object, the **linker** assigns final addresses, resolves undefined symbols to definitions, and writes the image the OS can load.
+
+**Why it exists.**  
+Real programs are too large to put in one file. Teams compile files separately for speed and incremental builds, then link once.
+
+**Problem it solves.**  
+“I have many `.o` files with calls between them — make one binary that actually runs.”
+
+---
+
+## 2. Mental model
+
+Think of compile + link like writing chapters, then binding the book:
+
+```text
+  helper.cpp  --compile-->  helper.o   (machine code + symbols)
+  main.cpp    --compile-->  main.o     (machine code + "I need get_multiplier")
+       \                      /
+        \                    /
+         ------ link ------->  program   (addresses fixed, calls connected)
+```
+
+| Piece | Role |
+| :--- | :--- |
+| Source (`.cpp`) | What you write |
+| Object (`.o`) | Compiled code for one TU; may still have **undefined** symbols |
+| Linker | Finds definitions, patches call sites, builds the final image |
+| Executable | Loadable program |
+
+---
+
+## 3. Where linking sits
+
+```text
+  Edit source
+       |
+       v
+  Compile each file (-c)  -->  .o files
+       |
+       v
+  Link                        -->  binary / .so
+       |
+       v
+  Run
+```
+
+Optimization flags like `-O2` normally apply **during compile of each file**. The classic linker does not rewrite your algorithm across files — it connects symbols.
+
+---
+
+## 4. Lab — two files, one binary
+
+**Goal.** See undefined symbols before link, and a working binary after link. No LTO yet.
+
+### Sources
+
+```cpp
+// helper.cpp
+int get_multiplier() { return 42; }
+```
+
+```cpp
+// main.cpp
+int get_multiplier();
+int calculate(int value) { return value * get_multiplier(); }
+int main() { return calculate(2) == 84 ? 0 : 1; }
+```
+
+### Compile separately, then link
+
+```bash
+clang++ -O2 -c helper.cpp -o helper.o
+clang++ -O2 -c main.cpp -o main.o
+nm main.o | c++filt
+clang++ -O2 helper.o main.o -o no_lto
+./no_lto; echo $?
+```
+
+Verified shape of `nm main.o` (clang++ 18.1.3) — look for an **undefined** `get_multiplier`:
+
+```text
+0000000000000010 T main
+                 U get_multiplier()
+0000000000000000 T calculate(int)
+```
+
+**Reading this.** `main.o` knows it must call `get_multiplier`, but that function’s body lives in `helper.o`. The linker is what wires them together. After link, `./no_lto` prints exit code `0`.
+
+Optional: peek at `main` still calling out (no cross-file fold yet):
+
+```bash
+objdump -d no_lto | sed -n '/<main>:/,/^$/p'
+```
+
+You should still see a **call** toward `get_multiplier` (exact addresses vary). Cross-file “see the body and fold everything” is **not** the linker’s normal job — that is the next lesson.
+
+---
+
+## 5. The challenges of separate compilation
+
+These are the pain points LTO later attacks:
+
+| Challenge | What goes wrong |
+| :--- | :--- |
+| **Opaque `.o` borders** | While compiling `main.cpp`, the compiler often only has a declaration for `get_multiplier`, not the body |
+| **Missed inlining** | A tiny callee in another file stays a real call |
+| **Weaker constant folding** | Values proven in another TU cannot fold into the caller at compile time |
+| **Harder dead-code removal** | A function may look “used” across objects until whole-program view exists |
+| **Build vs optimize tradeoff** | Separate compile is fast to rebuild one file; whole-program opts need more IR at link |
+
+So: **linking is necessary**; **classic linking is not whole-program optimization**.
+
+---
+
+## 6. What this is not
+
+| Not this | Actually |
+| :--- | :--- |
+| “The linker always optimizes” | Default link resolves symbols; heavy opts need LTO / special pipelines |
+| Same as compiling with `-O3` | `-O3` still per TU unless you add LTO |
+| Only a C++ topic | C, Rust, and many toolchains have the same compile-then-link split |
+
+---
+
+## 7. Next
+
+You now know what linking does and why cross-file opts are hard.
+
+1. [What Is LTO?](/docs/lto/what-is-lto/) — keep IR until link and prove it with a lab  
+2. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)  
+3. Hub: [Link-Time Optimization](/docs/lto/)

@@ -10,6 +10,7 @@ const lto = {
       },
       items: [
         'lto/index',
+        'lto/what-is-linking',
         'lto/what-is-lto',
         'lto/full-lto-vs-thinlto',
         'lto/bitcode-objects-and-linkers',

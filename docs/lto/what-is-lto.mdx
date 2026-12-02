@@ -10,7 +10,7 @@ keywords:
   - cross translation unit optimization
   - LLVM LTO tutorial
 displayed_sidebar: ltoSidebar
-sidebar_position: 1
+sidebar_position: 2
 ---
 
 import Head from '@docusaurus/Head';
@@ -19,9 +19,13 @@ import Head from '@docusaurus/Head';
   <meta name="description" content="What Link-Time Optimization (LTO) is, why per-file compilation blocks cross-TU opts, and a verified Clang lab where -flto constant-folds a cross-file call into main." />
 </Head>
 
-<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to CompilerSutra Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
+<div className="text--center margin-bottom--md"><a className="button button--primary button--lg" href="https://docs.google.com/forms/d/e/1FAIpQLSebP1JfLFDp0ckTxOhODKPNVeI1e21rUqMJ0fbBwJoaa-i4Yw/viewform" target="_blank" rel="noopener noreferrer" aria-label="Subscribe to Weekly Compiler Notes">✉ Subscribe to Weekly Compiler Notes</a><p className="margin-top--sm">Practical LLVM, Clang, and compiler-engineering notes delivered weekly.</p></div>
 
 # What Is LTO? Link-Time Optimization Explained
+
+:::tip Start after linking basics
+New here? Read [What Is Linking?](/docs/lto/what-is-linking/) first (symbols, `.o` files, why the classic linker does not fold across files). This page is lesson 2.
+:::
 
 :::tip In short
 **LTO** keeps LLVM IR available until link time so the optimizer can see **across `.cpp` / `.c` files**. Without LTO, each translation unit is optimized in isolation and the linker mostly stitches machine code.
@@ -204,4 +208,5 @@ Both should print `0`.
 
 1. [Full LTO vs ThinLTO](/docs/lto/full-lto-vs-thinlto/)
 2. [Bitcode Objects & Linkers](/docs/lto/bitcode-objects-and-linkers/)
-3. Flag page: [`-flto`](/tools/clang-flags/-flto/)
+3. Back: [What Is Linking?](/docs/lto/what-is-linking/)
+4. Flag page: [`-flto`](/tools/clang-flags/-flto/)

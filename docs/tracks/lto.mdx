@@ -24,12 +24,12 @@ import styles from './track.module.css';
 
     <div className={styles.heroMeta}>
       <span>Free</span>
-      <span>6 core lessons</span>
+      <span>7 core lessons</span>
       <span>After: LLVM basics</span>
     </div>
 
     <div className={styles.heroActions}>
-      <Link className={styles.primaryCta} to="/docs/lto/what-is-lto/">
+      <Link className={styles.primaryCta} to="/docs/lto/what-is-linking/">
         Start lesson 1
         <span aria-hidden="true">→</span>
       </Link>
@@ -79,8 +79,16 @@ import styles from './track.module.css';
           </span>
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
-        <Link className={styles.stepRow} to="/docs/lto/what-is-lto/">
+        <Link className={styles.stepRow} to="/docs/lto/what-is-linking/">
           <span className={styles.stepNum}>01</span>
+          <span className={styles.stepCopy}>
+            <strong>What Is Linking?</strong>
+            <em>Symbols, object files, challenges of separate compilation</em>
+          </span>
+          <span className={styles.stepGo} aria-hidden="true">→</span>
+        </Link>
+        <Link className={styles.stepRow} to="/docs/lto/what-is-lto/">
+          <span className={styles.stepNum}>02</span>
           <span className={styles.stepCopy}>
             <strong>What Is LTO?</strong>
             <em>Mental model + verified cross-TU constant-fold lab</em>
@@ -88,7 +96,7 @@ import styles from './track.module.css';
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
         <Link className={styles.stepRow} to="/docs/lto/full-lto-vs-thinlto/">
-          <span className={styles.stepNum}>02</span>
+          <span className={styles.stepNum}>03</span>
           <span className={styles.stepCopy}>
             <strong>Full LTO vs ThinLTO</strong>
             <em>When to pick monolithic vs summary-parallel</em>
@@ -96,7 +104,7 @@ import styles from './track.module.css';
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
         <Link className={styles.stepRow} to="/docs/lto/bitcode-objects-and-linkers/">
-          <span className={styles.stepNum}>03</span>
+          <span className={styles.stepNum}>04</span>
           <span className={styles.stepCopy}>
             <strong>Bitcode Objects &amp; Linkers</strong>
             <em>What <code>-flto -c</code> emits; lld / gold / bfd</em>
@@ -104,7 +112,7 @@ import styles from './track.module.css';
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
         <Link className={styles.stepRow} to="/docs/lto/lto-pipeline-inside-llvm/">
-          <span className={styles.stepNum}>04</span>
+          <span className={styles.stepNum}>05</span>
           <span className={styles.stepCopy}>
             <strong>LTO Pipeline Inside LLVM</strong>
             <em>Stages, internalization, Thin backends</em>
@@ -112,7 +120,7 @@ import styles from './track.module.css';
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
         <Link className={styles.stepRow} to="/docs/lto/build-cost-and-debugging/">
-          <span className={styles.stepNum}>05</span>
+          <span className={styles.stepNum}>06</span>
           <span className={styles.stepCopy}>
             <strong>Build Cost &amp; Debugging</strong>
             <em>Link time, memory, caches, CI patterns</em>
@@ -120,7 +128,7 @@ import styles from './track.module.css';
           <span className={styles.stepGo} aria-hidden="true">→</span>
         </Link>
         <Link className={styles.stepRow} to="/docs/lto/roadmap/">
-          <span className={styles.stepNum}>06</span>
+          <span className={styles.stepNum}>07</span>
           <span className={styles.stepCopy}>
             <strong>LTO Roadmap</strong>
             <em>Shipped path + less-explored Coming Soon topics</em>
